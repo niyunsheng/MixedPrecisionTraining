@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# Standalone Pages build
+/site/
+/preview.png

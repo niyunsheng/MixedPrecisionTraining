@@ -1,0 +1,14 @@
+{
+  "name": "mixed-precision-training",
+  "private": true,
+  "description": "Explore the precision and memory of a training step, in bytes per parameter.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node --watch-path=src scripts/preview.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
