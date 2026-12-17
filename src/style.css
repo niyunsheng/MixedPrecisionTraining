@@ -339,7 +339,7 @@ main:has(.training-grid) { padding-top: 20px; }
 .inspector .zoom { margin-left: auto; flex-shrink: 0; }
 .training-grid .step .inspector { padding-block: 8px; }
 .training-grid #explanation { min-height: 2lh; align-content: center; }
-.matmul-heading { padding: 12px 17px; gap: 12px; }
+.matmul-heading { min-height: 59px; padding: 10px 17px; gap: 8px; }
 .training-grid h2 { font-size: 16px; }
 .training-grid .filters button { padding: 6px clamp(8px, .85vw, 14px); }
 @media (min-width: 1001px) and (max-width: 1150px) {
@@ -359,9 +359,12 @@ main:has(.training-grid) { padding-top: 20px; }
 }
 
 /* At the GEMM boundary, X, W, dY, Y, dX and dW are all BF16. */
-.matmul { grid-area: matmul; display: flex; flex-direction: column; overflow: hidden; }
+.matmul { grid-area: matmul; display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
 .matmul-heading, .matmul-toolbar, .matmul-foot { display: flex; align-items: center; justify-content: space-between; }
-.matmul-heading, .matmul-toolbar { border-bottom: 1px solid var(--border); }
+.matmul-toolbar { border-bottom: 1px solid var(--border); }
+.matmul .matmul-formats { flex: none; order: initial; margin: 0 17px; }
+.matmul-formats button { flex: auto; font-weight: 620; }
+.matmul .qat-options { flex: none; order: initial; }
 .matmul-dimensions {
   margin-top: 1px; font-size: 12px; line-height: 1.2; font-weight: 500;
   color: #59657b; font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -388,6 +391,8 @@ main:has(.training-grid) { padding-top: 20px; }
 .matmul-map .scale-label { fill: #175e55; font-size: 14px; font-weight: 550; }
 .matmul-map .scale-equation { font: 17px "Times New Roman", Georgia, serif; }
 .matmul-map .scale-type { fill: #663ab2; font: 600 14px var(--mono); }
+.matmul-map .dequant, .matmul-map .ste .core-action { fill: #08715f; font-weight: 600; }
+.matmul-map .dequant { font-size: 14px; }
 .matmul-map .global-scale rect { stroke: #b59be9; fill: #f5f0ff; }
 .matmul-map .global-scale text { fill: #6033ac; font-size: 14px; font-weight: 550; }
 .matmul-map .math { font-size: 18px; }
@@ -426,8 +431,7 @@ main:has(.training-grid) { padding-top: 20px; }
 @media (min-width: 1001px) and (max-width: 1190px) {
   .matmul-heading, .matmul-toolbar, .matmul-foot { padding-inline: 12px; }
   .matmul-heading { gap: 5px; }
-  .matmul-heading .filters { order: initial; flex: none; }
-  .matmul-heading .filters button { font-size: 12px; padding-inline: 7px; }
+  .matmul .matmul-formats { margin-inline: 12px; }
   .matmul-toolbar .math { font-size: 19px; }
   .products button { padding-inline: 6px; font-size: 12px; }
 }
@@ -440,7 +444,6 @@ main:has(.training-grid) { padding-top: 20px; }
   .show-compute .training-grid { grid-template-areas: "matmul" "matmul-code"; }
   main:not(.show-compute) :is(#matmul, #matmul-code), .show-compute :is(.training-side, #training-code) { display: none; }
   #views { gap: clamp(12px, 4vw, 24px); }
-  .matmul-heading .filters { order: initial; flex: none; }
 }
 @media (max-width: 740px) {
   .pipeline-heading { flex-wrap: wrap; padding: 12px; gap: 8px; }
@@ -453,6 +456,7 @@ main:has(.training-grid) { padding-top: 20px; }
   .matmul-foot { font-size: 12px; }
   .inline-code .python-source pre { font-size: 12px; }
   .matmul-heading, .matmul-toolbar, .matmul-foot, .script-bar { padding-inline: 12px; }
+  .matmul .matmul-formats { margin-inline: 12px; }
 }
 @media (max-width: 520px) {
   main:has(.training-grid) { padding-top: 14px; }
@@ -468,8 +472,6 @@ main:has(.training-grid) { padding-top: 20px; }
   .pipeline-heading { gap: 9px 6px; }
   .pipeline-heading .filters { padding: 3px; }
   .step .memory .legend b { margin-left: 0; }
-  .matmul-heading { flex-wrap: wrap; gap: 9px; }
-  .matmul-heading .filters { flex: 1 1 220px; }
   .matmul-toolbar { gap: 4px; }
   .matmul-toolbar .math { font-size: 18px; }
   .matmul-canvas { padding: 4px 0 10px; }
@@ -479,8 +481,18 @@ main:has(.training-grid) { padding-top: 20px; }
   .script-bar .button { padding-inline: 7px; font-size: 12px; }
   .script-label { font-size: 12px; }
 }
+@container (max-width: 475px) {
+  .matmul .filters button { font-size: 12px; padding-inline: 5px; }
+}
+@container (max-width: 420px) {
+  .matmul-heading { min-height: 80px; padding-block: 8px; }
+  .matmul .qat-options { flex-direction: column; }
+  .matmul .qat-options button { padding-block: 5px; }
+}
 @media (max-width: 380px) {
   #views button { gap: 5px; font-size: 13px; }
+  .matmul .filters button { padding-inline: 4px; }
+  .matmul-formats [data-matmul="w4a8"] { white-space: normal; text-wrap: balance; }
   .matmul-toolbar { flex-direction: column; }
   .matmul-toolbar .math { width: 100%; text-align: center; }
   .matmul-foot code { font-size: 11px; }

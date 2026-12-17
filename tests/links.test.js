@@ -24,11 +24,28 @@ test('old model and GEMM links return to the default page without opening a dial
 test('shared links restore both panels and the active mobile tab', () => {
   for (const pipeline of pipelines) for (const format of Object.keys(formats)) {
     for (const product of Object.keys(operations)) for (const computeTab of [false, true]) {
-      const selection = { pipeline, matmul: { format, product }, computeTab, showCode: false };
-      const link = new URL(selectionUrl(home, selection, true));
-      assert.deepEqual(readSelection(link.search), selection);
+      for (const qat of format === 'bf16' ? ['real'] : ['real', 'fake']) {
+        const selection = { pipeline, matmul: { format, product, qat }, computeTab, showCode: false };
+        const link = new URL(selectionUrl(home, selection, true));
+        assert.deepEqual(readSelection(link.search), selection);
+      }
     }
   }
+});
+
+test('only fake quantized products add a QAT setting to shared links', () => {
+  for (const query of ['?matmul=mxfp8', '?matmul=nvfp4&product=wgrad', '?matmul=w4a8']) {
+    const selection = readSelection(query);
+    assert.equal(selection.matmul.qat, 'real');
+    assert.equal(selectionUrl(home, selection, false), home + query);
+  }
+  const fake = readSelection('?matmul=w4a8&qat=fake&product=dgrad');
+  assert.equal(fake.computeTab, true);
+  assert.equal(selectionUrl(home, fake, false), home + '?matmul=w4a8&qat=fake&product=dgrad');
+  fake.matmul.format = 'bf16';
+  assert.equal(selectionUrl(home, fake, false), home + '?product=dgrad');
+  assert.equal(readSelection('?matmul=bf16&qat=fake').matmul.qat, 'real');
+  assert.equal(readSelection('?matmul=w4a8&qat=constructor').matmul.qat, 'real');
 });
 
 test('the home page still supports expanded training scripts and product links', () => {

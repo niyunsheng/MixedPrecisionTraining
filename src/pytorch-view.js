@@ -4,11 +4,9 @@ import { operations } from './matmul.js';
 
 function python(source) {
   const escaped = source.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const tokens = /#[^\n]*|"[^"\n]*"|\b(?:import|def|return|for|in|if|or|None|False|True|assert)\b|\b(?:bf16|fp32|bfloat16|float32|float16|float[48]_\w+|int8)\b|\b[\w]+(?=\()/g;
-  return escaped.replace(tokens, word => {
-    const kind = word.startsWith('#') ? 'comment' : word.startsWith('"') ? 'string' :
-      /^(bf16|fp32|float|bfloat|int8)/.test(word) ? 'dtype' :
-      /^(import|def|return|for|in|if|or|None|False|True|assert)$/.test(word) ? 'keyword' : 'call';
+  const tokens = /(#[^\n]*)|("[^"\n]*")|\b(from|import|as|def|return|for|in|if|else|and|or|not|raise|None|False|True|assert)\b|\b(bfloat16|float32|float[48]_\w+)\b|\b\w+(?=\()/g;
+  return escaped.replace(tokens, (word, comment, string, keyword, dtype) => {
+    const kind = comment ? 'comment' : string ? 'string' : keyword ? 'keyword' : dtype ? 'dtype' : 'call';
     return `<span class="py-${kind}">${word}</span>`;
   });
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pipelines, trainingExample } from '../src/training.js';
 import { inlineCode, pytorchPanel } from '../src/pytorch-view.js';
-import { formats, matmulExample } from '../src/matmul.js';
+import { formats, matmulExample, matmulKernel } from '../src/matmul.js';
 
 test('each view displays its entire downloadable script in one code block', () => {
   function check(html, script) {
@@ -19,8 +19,10 @@ test('each view displays its entire downloadable script in one code block', () =
     check(inlineCode('training', example, p.name), example.script);
     check(pytorchPanel(p.config, example), example.script);
   }
-  for (const [format, { label }] of Object.entries(formats)) {
-    const example = matmulExample(format);
-    check(inlineCode('matmul', example, label, 'wgrad'), example.script);
+  for (const format of Object.keys(formats)) {
+    for (const qat of format === 'bf16' ? ['real'] : ['real', 'fake']) {
+      const example = matmulExample(format, qat);
+      check(inlineCode('matmul', example, matmulKernel({ format, product: 'wgrad', qat }), 'wgrad'), example.script);
+    }
   }
 });

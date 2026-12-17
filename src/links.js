@@ -1,4 +1,4 @@
-import { operations, readMatmul } from './matmul.js';
+import { isFake, operations, readMatmul } from './matmul.js';
 import { trainingProfile } from './training.js';
 
 export function readSelection(search) {
@@ -24,6 +24,7 @@ export function selectionUrl(href, { pipeline, matmul, computeTab, showCode }, s
   if (config.training !== 'mixed') url.searchParams.set('training', config.training);
   if (config.optimizer === 'Muon') url.searchParams.set('optimizer', 'Muon');
   if (matmul.format !== 'bf16') url.searchParams.set('matmul', matmul.format);
+  if (isFake(matmul.format, matmul.qat)) url.searchParams.set('qat', matmul.qat);
   if (matmul.product !== 'fwd') url.searchParams.set('product', matmul.product);
   if (singleColumn) {
     if (computeTab) url.searchParams.set('panel', 'compute');

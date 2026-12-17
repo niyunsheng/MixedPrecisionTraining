@@ -2,8 +2,8 @@ import { allocations, categories, total } from './precision.js';
 import { diagram } from './flow.js';
 import { icon } from './icons.js';
 import { inlineCode, pytorchPanel } from './pytorch-view.js';
-import { matmulExample, operations } from './matmul.js';
-import { gpuSupport, matmulDiagram, matmulDimensions, matmulFoot, matmulPanel } from './matmul-view.js';
+import { matmulExample, matmulKernel } from './matmul.js';
+import { gpuSupport, matmulDiagram, matmulDimensions, matmulFoot, matmulFormula, matmulPanel } from './matmul-view.js';
 import { pipelineHeading, trainingExample, trainingProfile } from './training.js';
 import { readSelection, selectionUrl } from './links.js';
 
@@ -19,8 +19,9 @@ let noticeTimeout;
 
 const currentDiagram = () => diagram(selection.pipeline.config, portrait.matches);
 const trainingCode = () => inlineCode('training', trainingExample(selection.pipeline), selection.pipeline.name);
-const matmulCode = () => inlineCode('matmul', matmulExample(matmul.format),
-  matmul.format === 'bf16' ? 'torch.mm' : 'F.scaled_mm', matmul.product);
+const matmulCode = () => inlineCode('matmul', matmulExample(matmul.format, matmul.qat),
+  matmulKernel(matmul), matmul.product);
+const currentScript = () => $('#matmul-code a[download]').download;
 const reference = (name, url) =>
   `<a class="out" href="${url}" target="_blank" rel="noopener noreferrer">${name} ${icon('external',15)}</a>`;
 const configurationUrl = () => selectionUrl(location.href, selection, singleColumn.matches);
@@ -168,20 +169,24 @@ function selectTraining(choice) {
 
 function selectMatmul(button) {
   if (button.getAttribute('aria-pressed') === 'true') return;
-  const { matmul: format, product } = button.dataset;
-  scriptOffsets.set(matmul.format, $('#matmul-code .python-source').scrollTop);
-  if (format) matmul.format = format;
+  const { matmul: format, product, qat } = button.dataset;
+  scriptOffsets.set(currentScript(), $('#matmul-code .python-source').scrollTop);
+  if (format) {
+    matmul.format = format;
+    $('.qat-options').hidden = format === 'bf16';
+  }
+  if (qat) matmul.qat = qat;
   if (product) {
     matmul.product = product;
     $('.matmul-dimensions').innerHTML = matmulDimensions(product);
   }
   button.parentElement.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
   button.setAttribute('aria-pressed', 'true');
-  $('.matmul-toolbar .math').textContent = operations[matmul.product].formula;
+  $('.matmul-toolbar .math').textContent = matmulFormula(matmul);
   $('.matmul-canvas').innerHTML = matmulDiagram(matmul);
   $('.matmul-foot').innerHTML = matmulFoot(matmul);
   $('#matmul-code').outerHTML = matmulCode();
-  $('#matmul-code .python-source').scrollTop = scriptOffsets.get(matmul.format) ?? 0;
+  $('#matmul-code .python-source').scrollTop = scriptOffsets.get(currentScript()) ?? 0;
   syncUrl();
 }
 
@@ -267,7 +272,7 @@ document.addEventListener('click', e => {
     const { config } = selection.pipeline;
     return selectTraining(trainingProfile(training ?? config.training, optimizer ?? config.optimizer));
   }
-  if (control.dataset.matmul || control.dataset.product) return selectMatmul(control);
+  if (control.dataset.matmul || control.dataset.product || control.dataset.qat) return selectMatmul(control);
   if (action) return actions[action](control);
   if (kernel === 'pytorch') return expandCode();
   if (key) {
