@@ -304,8 +304,8 @@ portrait.addEventListener?.('change', () => {
 singleColumn.addEventListener?.('change', () => { header(); syncUrl(); });
 
 header();
-$('#actions').innerHTML = `
-  <button class="button" data-action="share" aria-label="Copy link">${icon('link')}<span>Copy link</span></button>`;
+$('#actions').insertAdjacentHTML('afterbegin', `
+  <button class="button" data-action="share" aria-label="Copy link">${icon('link')}<span>Copy link</span></button>`);
 $('#main').innerHTML = `<div class="training-grid">
   <div class="training-side">${stepPanel()}</div>${matmulPanel(matmul)}
   ${trainingCode()}${matmulCode()}
